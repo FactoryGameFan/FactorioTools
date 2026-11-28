@@ -372,6 +372,11 @@ export default {
           if (fromFragment) {
             event.preventDefault()
             await this.$router.replace(`${this.$route.path}${url.hash}`)
+            // The router decodes the hash and writes it back without escaping "&",
+            // so a value holding an encoded "&" would split on reload. Put the
+            // pasted fragment back as written. The router still holds a hash, so
+            // Reset is not a duplicate navigation and still clears it.
+            history.replaceState(history.state, "", `${location.pathname}${url.hash}`)
             initializeOilFieldStore(fromFragment)
             if (this.autoPlan) {
               await this.submit()

@@ -365,13 +365,13 @@ export default {
         try {
           const url = new URL(plainText)
           // A share URL keeps its settings in the fragment (generateShareUrl). Load
-          // them without moving them into the query string, and put the same raw
-          // fragment in the address bar, so a reload loads them again.
+          // them without moving them into the query string. The fragment goes in
+          // the address bar through the router, so a reload loads them again and
+          // Reset and "Override local settings" can still clear it.
           const fromFragment = queryFromFragment(url.hash)
           if (fromFragment) {
             event.preventDefault()
-            await this.$router.replace({ query: {} })
-            history.replaceState(history.state, "", `${location.pathname}${url.hash}`)
+            await this.$router.replace(`${this.$route.path}${url.hash}`)
             initializeOilFieldStore(fromFragment)
             if (this.autoPlan) {
               await this.submit()

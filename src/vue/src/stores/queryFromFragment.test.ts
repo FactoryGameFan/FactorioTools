@@ -41,10 +41,21 @@ describe("queryFromFragment", () => {
   it.each([
     ["a repeated key, as an array in order", "source=abc&adv=1&adv=0"],
     ["a bare key as null, an empty value as an empty string", "source=abc&beaconModSlots&adv="],
-    ["a malformed escape as written, and + as a space", "source=a%E0%A4%A&pumpMod=a+b"],
+    ["a malformed escape as written", "source=a%E0%A4%A&pumpMod=speed-module"],
   ])("reads %s, as Vue Router reads the query", (_, text) => {
     const asQuery = router.resolve(`/oil-field?${text}`).query
     expect(queryFromFragment(`#${text}`)).toEqual(asQuery)
+  })
+
+  it("keeps a literal + as FBE's own #source= links write it, unlike a query", () => {
+    // FBE's Copy link puts the base64 in as it is (its sourceParams.ts).
+    expect(queryFromFragment(`#source=${BLUEPRINT}`)).toEqual({ source: BLUEPRINT })
+    expect(router.resolve(`/oil-field?source=a+b`).query).toEqual({ source: "a b" })
+    expect(queryFromFragment("#source=a+b")).toEqual({ source: "a+b" })
+  })
+
+  it("still reads an encoded space and an encoded &", () => {
+    expect(queryFromFragment("#source=a%20b%26c")).toEqual({ source: "a b&c" })
   })
 
   it("spells out what the router gives for those cases", () => {
@@ -68,10 +79,16 @@ describe("queryFromFragment", () => {
 })
 
 describe("initialQuery", () => {
-  it("reads the raw fragment, so a + in the blueprint survives the router", () => {
+  it("reads the raw fragment, so an encoded & in a value survives the router", () => {
+    const raw = `#source=${encodeURIComponent("a&adv=1")}`
+    const to = router.resolve(`/oil-field${raw}`)
+    // the router has decoded %26 and %3D, so to.hash would split the value in two
+    expect(queryFromFragment(to.hash)).not.toEqual({ source: "a&adv=1" })
+    expect(initialQuery(to, raw)).toEqual({ source: "a&adv=1" })
+  })
+
+  it("reads the blueprint FBE's G key sends, + signs included", () => {
     const to = router.resolve(`/oil-field${fromFbe}`)
-    // the router has decoded %2B, which is why to.hash itself cannot be used
-    expect(queryFromFragment(to.hash)).not.toEqual({ source: BLUEPRINT })
     expect(initialQuery(to, fromFbe)).toEqual({ source: BLUEPRINT })
   })
 

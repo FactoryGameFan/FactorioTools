@@ -194,9 +194,14 @@ export function hasMatchingQueryString(
  * Editor's G key links here like that. The fragment also has no server-side
  * length limit, where Cloudflare refuses a URL over 16 KB.
  *
- * `hash` must be the raw fragment, still percent-encoded. A blueprint is base64,
- * so its `+` arrives as `%2B`, and decoding it before `URLSearchParams` does would
- * leave a bare `+` that it reads as a space.
+ * `hash` should be the raw fragment, still percent-encoded, because a value can
+ * hold an encoded `&` or `=`.
+ *
+ * A `+` is kept as a `+`, unlike in a query string, where it means a space. That
+ * is FBE's rule for its own `#source=` links (its sourceParams.ts), which put a
+ * blueprint's base64 in as it is, so an FBE link pasted here keeps its `+` signs.
+ * Nothing written here relies on `+` meaning a space: generateQueryString encodes
+ * a space as `%20`.
  *
  * Returns undefined when the fragment names none of the store's keys, so an
  * ordinary `#anchor` is ignored and the query string is read as before.
@@ -205,13 +210,13 @@ export function queryFromFragment(hash: string): LocationQuery | undefined {
   if (!hash.startsWith("#") || hash.length < 2) {
     return undefined
   }
-  // Parsed the way Vue Router parses a query, so a fragment link and a query link
-  // load the same settings: "+" is a space, a key with no "=" is null rather than
-  // "", a repeated key is an array in its original order, and a malformed escape
-  // is kept as written.
+  // Otherwise parsed the way Vue Router parses a query, so a fragment link and a
+  // query link load the same settings: a key with no "=" is null rather than "",
+  // a repeated key is an array in its original order, and a malformed escape is
+  // kept as written.
   const decode = (text: string): string => {
     try {
-      return decodeURIComponent(text.replace(/\+/g, " "))
+      return decodeURIComponent(text)
     } catch {
       return text
     }

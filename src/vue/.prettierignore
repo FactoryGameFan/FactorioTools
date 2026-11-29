@@ -1,3 +1,5 @@
 node_modules/
 dist/
 src/lib/plannerDefaults.verified.json
+# Copied in by `npm run build-wasm` from rust/planner-wasm/js/planner.js.
+src/lib/planner-wasm/planner.js

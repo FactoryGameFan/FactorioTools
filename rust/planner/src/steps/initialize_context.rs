@@ -23,7 +23,15 @@ use crate::models::AvoidLocation;
 use crate::options::OilFieldOptions;
 
 /// The most pumpjacks a blueprint may hold.
-const MAX_PUMPJACKS: usize = 150;
+///
+/// 250, up from the C# planner's 150, because Factorio 2.1.25 makes larger fields than 150
+/// once a resource's size slider is at its 600% maximum: up to 202 sulfuric acid geysers on
+/// Vulcanus, and up to 191 crude oil, lithium brine or fluorine vent spots on Aquilo
+/// (measured on generated maps, 2026-11-29). Nauvis stays under 100 even with every slider
+/// maxed. Those real fields planned in 1 to 6 s as WebAssembly. Planning time grows about in
+/// step with the count: 250 pumpjacks scattered over 480 x 480 tiles took 43 s, against 20 s
+/// for 150. That runs in the visitor's own browser, in the planner's worker.
+const MAX_PUMPJACKS: usize = 250;
 const MAX_WIDTH: i32 = 1000;
 const MAX_HEIGHT: i32 = 1000;
 const MAX_AREA: i32 = 500 * 500;

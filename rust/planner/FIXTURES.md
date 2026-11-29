@@ -132,7 +132,7 @@ Lines come in two kinds, told apart by `kind`:
 | `big-NNNN_medium` | every 20th in `big-list.txt` | `ForMediumElectricPole` |
 | `test-*`, `avoid-only`, `planner-test-avoid` | the inputs from `InitializeContextTest` and `PlannerTest.AllowsLocationsToBeAvoided`, plus odd min-size padding and an avoid-only blueprint | as in those tests |
 | `mixed-entities-and-directions` | pumpjacks facing every way, one with no direction, one mirrored, plus a pipe and a beacon (ignored) | `ForMediumElectricPole` |
-| `error-*` | one for each exception `Execute` can throw: more than 150 pumpjacks, a non-whole grid width or height, a non-whole pumpjack or avoid X or Y, a grid over 1000 wide or over 250,000 cells, an avoid on a pumpjack, the same avoid twice, overlapping pumpjacks, and a pumpjack with no free terminal | `ForMediumElectricPole` |
+| `error-*` | one for each exception `Execute` can throw: more than 250 pumpjacks (recorded at 150 and 151 pumpjacks, extended by hand when the limit moved), a non-whole grid width or height, a non-whole pumpjack or avoid X or Y, a grid over 1000 wide or over 250,000 cells, an avoid on a pumpjack, the same avoid twice, overlapping pumpjacks, and a pumpjack with no free terminal | `ForMediumElectricPole` |
 
 A case line:
 

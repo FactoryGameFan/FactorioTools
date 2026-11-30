@@ -418,3 +418,34 @@ fn normal_quality_leaves_base_geometry_unchanged() {
     let context = get_empty(options, 20, 20).unwrap();
     assert_pole_quality(&context, width, height, reach);
 }
+
+/// The limit is a boundary in both directions: 250 pumpjacks plan, 251 are refused. The
+/// refusal is pinned by `error-too-many-pumpjacks` in `fixtures/initialize_context.jsonl`,
+/// on the same 15-column, 4-tile grid, so this pins the other side.
+#[test]
+fn accepts_up_to_250_pumpjacks() {
+    let centers = |count: usize| -> Vec<(f32, f32)> {
+        (0..count)
+            .map(|i| ((i % 15) as f32 * 4.0, (i / 15) as f32 * 4.0))
+            .collect()
+    };
+
+    let context = execute(
+        small_power_no_beacon(),
+        blueprint_with_centers(&centers(250)),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(context.centers.len(), 250);
+
+    let error = execute(
+        small_power_no_beacon(),
+        blueprint_with_centers(&centers(251)),
+        &[],
+    )
+    .unwrap_err();
+    assert!(
+        error.to_string().contains("more than 250 pumpjacks"),
+        "{error}"
+    );
+}
